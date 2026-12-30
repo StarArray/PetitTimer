@@ -77,5 +77,5 @@ web/
 - 本项目为**非官方粉丝作品**，与米哈游官方无关；《星布谷地》及相关游戏内容的权利归米哈游所有。
 - 顶部头图 `web/media/hero.jpg` 来自《星布谷地》官网公开主视觉，仅用于非商业同人展示，版权归米哈游所有，如有侵权请联系删除。
 - 字体为 **寒蝉圆黑体 Chill Round Gothic**（SIL Open Font License 1.1，基于思源黑体圆角化），许可文件见 [`web/media/fonts/OFL-License.txt`](web/media/fonts/OFL-License.txt)。
-- 图标为本项目原创（AI 生成后裁切处理）；三张品质卡片插画（星星盆栽 / 星愿玻璃罐 / 星沙沙漏）为手写原创 SVG。
+- 图标与插图为AI生成。
 - 代码使用 MIT 许可，详见 [`LICENSE`](LICENSE)。
