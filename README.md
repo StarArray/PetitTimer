@@ -8,7 +8,9 @@
 
 ## 下载使用
 
-到 [Releases](https://github.com/StarArray/PetitTimer/releases/latest) 下载 `PetitTimer-v1.0.0.zip`（`种星时间-绿色版.zip`）：
+[Releases](https://github.com/StarArray/PetitTimer/releases/latest) 
+[蓝奏云](https://wwbrk.lanzoue.com/irbLa4l9yfyd)密码:g8h6
+[百度云](https://pan.baidu.com/s/1kQDZGrkvUVjZapsRL01X5A?pwd=b9h9)提取码: b9h9
 
 1. 完整解压到一个固定文件夹（不要直接在压缩包预览里运行）；
 2. 双击 `种星时间.exe` 即可使用，**不需要安装 Python 或任何运行库**（Win10 / Win11 64 位）；
