@@ -1,4 +1,4 @@
-# 种星时间
+# 种星时间 · PetitTimer
 
 > 种星人的时间搭档 —— 本地《星布谷地》游玩时长统计小工具（非官方粉丝作品）
 
@@ -8,7 +8,7 @@
 
 ## 下载使用
 
-到 [Releases](https://github.com/StarArray/zhongxing-shijian/releases/latest) 下载 `种星时间-绿色版.zip`：
+到 [Releases](https://github.com/StarArray/PetitTimer/releases/latest) 下载 `PetitTimer-v1.0.0.zip`（`种星时间-绿色版.zip`）：
 
 1. 完整解压到一个固定文件夹（不要直接在压缩包预览里运行）；
 2. 双击 `种星时间.exe` 即可使用，**不需要安装 Python 或任何运行库**（Win10 / Win11 64 位）；
