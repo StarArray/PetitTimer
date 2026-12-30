@@ -1,0 +1,31 @@
+{
+  "name": "种星时间",
+  "short_name": "种星时间",
+  "description": "种星人的时间搭档——本地《星布谷地》游玩时长统计",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#E1DCC5",
+  "theme_color": "#E1DCC5",
+  "icons": [
+    {
+      "src": "/media/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/media/app-icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "/media/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "scope": "/",
+  "display_override": [
+    "window-controls-overlay"
+  ]
+}

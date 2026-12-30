@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#E1DCC5" />
+  <title>种星时间 · 种星人的时间搭档</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=4" />
+  <link rel="apple-touch-icon" href="/media/app-icon-192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/fonts.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- WCO 模式下顶部系统拖拽区（对应原原生标题栏高度） -->
+  <div class="window-drag-strip" aria-hidden="true"></div>
+  <!-- 背景装饰：顶部头图椭圆裁切 + 左侧方形黄色导航 -->
+  <div class="bg-hero" aria-hidden="true"><img src="/media/hero.jpg" alt="" /></div>
+
+  <button class="menu-btn" type="button" id="menuBtn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.7 6.3h16.6a.9.9 0 1 1 0 1.8H3.7a.9.9 0 1 1 0-1.8Zm0 4.8h16.6a.9.9 0 1 1 0 1.8H3.7a.9.9 0 1 1 0-1.8Zm0 4.8h16.6a.9.9 0 1 1 0 1.8H3.7a.9.9 0 1 1 0-1.8Z"/></svg>
+  </button>
+  <div class="nav-backdrop" id="navBackdrop" hidden></div>
+
+  <!-- 左侧黄色方形导航 -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#sec-today">
+      <img class="brand__logo" src="/media/app-icon-256.png" alt="种星时间" />
+      <span class="brand__name">种星时间</span>
+      <span class="brand__slogan">种星人的时间搭档</span>
+    </a>
+
+    <nav class="nav" aria-label="页面导航">
+      <a class="nav__item" href="#sec-today" data-target="sec-today" data-nav="today" aria-current="page">
+        <span class="nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.4a9.6 9.6 0 1 0 0 19.2 9.6 9.6 0 0 0 0-19.2Zm1 5.1a1 1 0 0 0-2 0v5.1c0 .3.1.5.3.7l3.3 2.4a1 1 0 0 0 1.2-1.6l-2.8-2Z"/></svg></span>
+        <span class="nav__label">近三天</span>
+      </a>
+      <a class="nav__item" href="#sec-rhythm" data-target="sec-rhythm" data-nav="rhythm">
+        <span class="nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10.5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 9 10.5v8A1.5 1.5 0 0 1 7.5 20h-2A1.5 1.5 0 0 1 4 18.5v-8Zm7-6A1.5 1.5 0 0 1 12.5 3h2A1.5 1.5 0 0 1 16 4.5v14a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5v-14Zm7 8a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 23 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5v-6Z"/></svg></span>
+        <span class="nav__label">游玩节律</span>
+      </a>
+      <a class="nav__item" href="#sec-calendar" data-target="sec-calendar" data-nav="calendar">
+        <span class="nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5c1.9 0 3.4 1.5 3.4 3.4 0 .4-.07.8-.2 1.16.36-.13.75-.2 1.16-.2 1.9 0 3.4 1.5 3.4 3.4s-1.5 3.4-3.4 3.4c-.4 0-.8-.07-1.16-.2.13.36.2.75.2 1.16 0 1.9-1.5 3.4-3.4 3.4s-3.4-1.5-3.4-3.4c0-.4.07-.8.2-1.16-.36.13-.75.2-1.16.2-1.9 0-3.4-1.5-3.4-3.4s1.5-3.4 3.4-3.4c.4 0 .8.07 1.16.2A3.4 3.4 0 0 1 12 2.5Zm0 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg></span>
+        <span class="nav__label">星野日历</span>
+      </a>
+      <a class="nav__item" href="#sec-sessions" data-target="sec-sessions" data-nav="sessions">
+        <span class="nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3.5h14A2.5 2.5 0 0 1 21.5 6v12A2.5 2.5 0 0 1 19 20.5H5A2.5 2.5 0 0 1 2.5 18V6A2.5 2.5 0 0 1 5 3.5ZM6 8a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm3 0a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H9Zm-3 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm3 0a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2H9Zm-3 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm3 0a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2H9Z"/></svg></span>
+        <span class="nav__label">明细账本</span>
+      </a>
+      <a class="nav__item" href="#sec-settings" data-target="sec-settings" data-nav="settings">
+        <span class="nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.4a9.6 9.6 0 1 0 0 19.2 9.6 9.6 0 0 0 0-19.2Zm0 4.4a3.15 3.15 0 1 1 0 6.3 3.15 3.15 0 0 1 0-6.3Zm0 13.2a7.76 7.76 0 0 1-5.2-2c.56-1.94 2.78-3.2 5.2-3.2s4.64 1.26 5.2 3.2a7.76 7.76 0 0 1-5.2 2Z"/></svg></span>
+        <span class="nav__label">设置偏好</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a class="side-link" href="/api/export.csv" download>导出完整 CSV 账本</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <h1 class="hero__title">种星时间</h1>
+      <div class="hero-bar">
+        <div class="hero-bar__left">
+          <svg class="hero-bar__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+          <span id="topSummary">正在读取游戏本地日志…</span>
+        </div>
+        <div class="hero-bar__actions">
+          <button id="btnRefresh" class="btn btn-yellow" type="button">刷新数据</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" hidden role="alert"></div>
+
+    <!-- 近三天品质卡 -->
+    <section id="sec-today" class="sec-block">
+      <h2 class="section-title"><mark>这三天玩了多少</mark><span class="sec-count">按自然日 0 点切分，精确到秒</span></h2>
+
+      <div class="quality-grid">
+        <!-- 今天：S 级金黄 -->
+        <article class="q-card q-s">
+          <div class="q-frame">
+            <div class="q-panel">
+              <span class="q-date" id="todayDateLabel">—</span>
+              <div class="q-buff" data-tip="今天的游玩段数"><strong id="todayCount">—</strong><small>段</small></div>
+              <div class="q-circle">
+                <svg viewBox="0 0 80 80" class="q-art" aria-hidden="true">
+                  <!-- 今日 · 星星盆栽 -->
+                  <path d="M40 46 V29" fill="none" stroke="#5B4832" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M40 43 C33 43 27 38 25 30 C32 30 38 34 40 43 Z" fill="#8EB13E" stroke="#5B4832" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path d="M40 41 C47 41 53 36 55 28 C48 28 42 32 40 41 Z" fill="#A7C95A" stroke="#5B4832" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path d="M40 7 L43.2 14.4 L51.4 15.3 L45.3 20.7 L47.1 28.8 L40 24.7 L32.9 28.8 L34.7 20.7 L28.6 15.3 L36.8 14.4 Z" fill="#F6CC52" stroke="#5B4832" stroke-width="2.5" stroke-linejoin="round"/>
+                  <circle cx="36.4" cy="19.3" r="1.6" fill="#5B4832"/>
+                  <circle cx="43.6" cy="19.3" r="1.6" fill="#5B4832"/>
+                  <path d="M36.8 23.2 Q40 26 43.2 23.2" fill="none" stroke="#5B4832" stroke-width="2" stroke-linecap="round"/>
+                  <rect x="25" y="45" width="30" height="7" rx="3.5" fill="#FFFDF4" stroke="#5B4832" stroke-width="2.5"/>
+                  <path d="M28 52 H52 L49.5 67 Q49 70 46 70 H34 Q31 70 30.5 67 Z" fill="#FFF9E6" stroke="#5B4832" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M36 59 L37.1 61.6 L39.9 62.7 L37.1 63.8 L36 66.4 L34.9 63.8 L32.1 62.7 L34.9 61.6 Z" fill="#F6CC52"/>
+                </svg>
+              </div>
+              <div id="todayLiveTag" class="live-tag" hidden></div>
+              <div class="q-time" id="todayTime">--:--:--</div>
+              <p class="q-meta" id="todaySub">—</p>
+            </div>
+            <div class="q-bar" id="todayChips" aria-label="今日各段起止"></div>
+          </div>
+        </article>
+
+        <!-- 昨天：B 级青蓝 -->
+        <article class="q-card q-b">
+          <div class="q-frame">
+            <div class="q-panel">
+              <span class="q-date" id="yesterdayDateLabel">—</span>
+              <div class="q-buff" data-tip="昨天的游玩段数"><strong id="yesterdayCount">—</strong><small>段</small></div>
+              <div class="q-circle">
+                <svg viewBox="0 0 80 80" class="q-art" aria-hidden="true">
+                  <!-- 昨天 · 星愿玻璃罐 -->
+                  <rect x="30" y="18" width="20" height="9" rx="4" fill="#F6CC52" stroke="#4E4136" stroke-width="2.5"/>
+                  <path d="M28 31 Q40 26 52 31 L52 55 Q52 64 43 64 H37 Q28 64 28 55 Z" fill="#FFFDF4" fill-opacity=".92" stroke="#4E4136" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M32 36 V53" fill="none" stroke="#B7D3CF" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+                  <path d="M40 40 L42.2 44.9 L47.6 45.5 L43.6 49.2 L44.7 54.5 L40 51.8 L35.3 54.5 L36.4 49.2 L32.4 45.5 L37.8 44.9 Z" fill="#F6CC52" stroke="#4E4136" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M45.5 34 L46.5 36.4 L49 37.4 L46.5 38.4 L45.5 40.8 L44.5 38.4 L42 37.4 L44.5 36.4 Z" fill="#FCDB78" stroke="#4E4136" stroke-width="1.2"/>
+                  <path d="M60 13 L61.6 17.4 L66 19 L61.6 20.6 L60 25 L58.4 20.6 L54 19 L58.4 17.4 Z" fill="#FFFDF4" stroke="#4E4136" stroke-width="1.5" stroke-linejoin="round"/>
+                  <circle cx="21" cy="24" r="2.2" fill="#FFFDF4" stroke="#4E4136" stroke-width="1.4"/>
+                </svg>
+              </div>
+              <div class="q-time" id="yesterdayTime">--:--:--</div>
+              <p class="q-meta" id="yesterdayMeta">—</p>
+            </div>
+            <div class="q-bar" id="yesterdayChips" aria-label="昨天各段起止"></div>
+          </div>
+        </article>
+
+        <!-- 前天：A 级柔紫 -->
+        <article class="q-card q-a">
+          <div class="q-frame">
+            <div class="q-panel">
+              <span class="q-date" id="beforeDateLabel">—</span>
+              <div class="q-buff" data-tip="前天的游玩段数"><strong id="beforeCount">—</strong><small>段</small></div>
+              <div class="q-circle">
+                <svg viewBox="0 0 80 80" class="q-art" aria-hidden="true">
+                  <!-- 前天 · 星沙沙漏 -->
+                  <rect x="22" y="11" width="36" height="6" rx="3" fill="#9C85A2" stroke="#4E4136" stroke-width="2.4"/>
+                  <rect x="22" y="63" width="36" height="6" rx="3" fill="#9C85A2" stroke="#4E4136" stroke-width="2.4"/>
+                  <path d="M29 17 H51 C51 26 45 34 40 40 C45 46 51 54 51 63 H29 C29 54 35 46 40 40 C35 34 29 26 29 17 Z" fill="#FFFDF4" stroke="#4E4136" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M33 23 Q40 28 47 23 C46 29 43 37 40 40 C37 37 34 29 33 23 Z" fill="#F6CC52" stroke="#4E4136" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M40 41 V51" fill="none" stroke="#F6CC52" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M31 60 Q40 49 49 60 Z" fill="#F6CC52" stroke="#4E4136" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M64 22 L65.5 26.2 L69.7 27.7 L65.5 29.2 L64 33.4 L62.5 29.2 L58.3 27.7 L62.5 26.2 Z" fill="#FCDB78" stroke="#4E4136" stroke-width="1.5" stroke-linejoin="round"/>
+                  <circle cx="17" cy="31" r="2.2" fill="#FFFDF4" stroke="#4E4136" stroke-width="1.4"/>
+                  <circle cx="60" cy="52" r="1.8" fill="#FCDB78"/>
+                </svg>
+              </div>
+              <div class="q-time" id="beforeTime">--:--:--</div>
+              <p class="q-meta" id="beforeMeta">—</p>
+            </div>
+            <div class="q-bar" id="beforeChips" aria-label="前天各段起止"></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="panel goal-panel">
+        <div class="goal-main">
+          <div class="goal-head">
+            <h3 class="panel-subtitle"><mark>今日目标进度</mark></h3>
+            <span id="goalPercent" class="percent-badge">—</span>
+          </div>
+          <p id="goalLabel" class="goal-label">每日目标 2 小时</p>
+          <div class="goal-track" id="goalBar" role="progressbar" aria-label="今日目标进度" aria-valuemin="0" aria-valuemax="100">
+            <div id="goalFill" class="goal-fill"></div>
+          </div>
+          <p id="goalHint" class="goal-hint">—</p>
+        </div>
+        <div class="goal-side">
+          <div class="mini-facts">
+            <div class="mini-fact"><span>首局开始</span><strong id="todayFirstStart">—</strong></div>
+            <div class="mini-fact"><span>最后退出</span><strong id="todayLastEnd">—</strong></div>
+          </div>
+          <p id="midnightNote" class="cross-midnight-note" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 游玩节律 -->
+    <section id="sec-rhythm" class="sec-block">
+      <h2 class="section-title"><mark>游玩节律</mark><span class="sec-count">看看最近的节奏</span></h2>
+      <div class="two-col">
+        <article class="panel chart-card" aria-labelledby="chartTitle">
+          <div class="card-head-row">
+            <h3 id="chartTitle" class="card-title">每天玩了多少</h3>
+            <div class="segmented" role="group" aria-label="统计天数范围">
+              <button type="button" class="seg-btn active" data-range="7">7天</button>
+              <button type="button" class="seg-btn" data-range="14">14天</button>
+              <button type="button" class="seg-btn" data-range="30">30天</button>
+            </div>
+          </div>
+          <div id="barChart" class="bar-chart" role="group" aria-label="每日游玩时长柱状图"></div>
+          <div class="chart-legend">
+            <span><i class="swatch swatch-today"></i>今天</span>
+            <span><i class="swatch swatch-yday"></i>昨天</span>
+            <span><i class="swatch swatch-day"></i>往日</span>
+            <span><i class="swatch swatch-goal"></i>每日目标线</span>
+          </div>
+        </article>
+
+        <article class="panel totals-card" aria-labelledby="totalsTitle">
+          <h3 id="totalsTitle" class="card-title">种星人的足迹</h3>
+          <div class="total-pill"><div class="total-big" id="totalAll">—</div><p class="total-sub" id="totalSince">自 12月4日 起</p></div>
+          <dl class="stat-grid">
+            <div><dt>活跃天数</dt><dd id="totalDays">—</dd></div>
+            <div><dt>累计启动</dt><dd id="totalSessions">—</dd></div>
+            <div><dt>活跃日均</dt><dd id="totalAvg">—</dd></div>
+            <div><dt>单日之最</dt><dd id="totalLongest">—</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <div class="panel timeline-card" aria-labelledby="timelineTitle">
+        <div class="card-head-row">
+          <h3 id="timelineTitle" class="card-title">这三天在什么时段玩</h3>
+          <p class="muted-note">色块位置即当天钟表时间；斜纹代表跨零点切分</p>
+        </div>
+        <div id="dayTimelines" class="day-timelines"></div>
+      </div>
+    </section>
+
+    <!-- 星野日历 -->
+    <section id="sec-calendar" class="sec-block">
+      <h2 class="section-title"><mark>星野日历</mark><span class="sec-count">公测以来每天的热度</span></h2>
+      <div class="panel heat-card">
+        <div class="card-head-row">
+          <p class="muted-note">每一格是一天，颜色越绿玩得越久，鼠标悬停查看当天时长</p>
+          <div class="heat-legend" aria-label="热力图图例">
+            <span>少</span><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><span>多</span>
+          </div>
+        </div>
+        <div class="heat-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div id="heatmap" class="heatmap"></div>
+      </div>
+    </section>
+
+    <!-- 明细账本 -->
+    <section id="sec-sessions" class="sec-block">
+      <h2 class="section-title"><mark>明细账本</mark><span class="sec-count">每一次启动与退出</span></h2>
+      <div class="panel sessions-card">
+        <div class="card-head-row">
+          <div class="segmented" role="group" aria-label="筛选会话日期">
+            <button type="button" class="seg-btn active" data-filter="recent">最近 20 次</button>
+            <button type="button" class="seg-btn" data-filter="today">今天</button>
+            <button type="button" class="seg-btn" data-filter="yesterday">昨天</button>
+            <button type="button" class="seg-btn" data-filter="dayBefore">前天</button>
+          </div>
+          <a class="btn btn-yellow" href="/api/export.csv" download>导出 CSV</a>
+        </div>
+        <div class="table-wrap">
+          <table class="sessions-table">
+            <thead>
+              <tr><th>日期</th><th>开始</th><th>结束</th><th>时长</th><th>备注</th></tr>
+            </thead>
+            <tbody id="sessionsBody">
+              <tr><td colspan="5" class="empty-cell">正在载入…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 设置偏好 -->
+    <section id="sec-settings" class="sec-block">
+      <h2 class="section-title"><mark>设置偏好</mark><span class="sec-count">统计口径与后台运行</span></h2>
+      <div class="two-col-settings">
+        <div class="panel settings-card">
+          <div class="setting-row">
+            <div>
+              <label for="goalInput">每日时长目标</label>
+              <small>每天玩多久算达标，0.5–24 小时，可填小数（如 1.5）</small>
+            </div>
+            <div class="input-unit">
+              <input id="goalInput" type="number" min="0.5" max="24" step="0.5" value="2" inputmode="decimal" aria-describedby="goalMsg" />
+              <span>小时</span>
+              <button id="btnSaveGoal" class="btn btn-yellow" type="button">保存</button>
+            </div>
+            <p id="goalMsg" class="setting-msg" role="status" aria-live="polite"></p>
+          </div>
+          <div class="setting-row">
+            <label for="mergeSelect">短暂退出重进</label>
+            <select id="mergeSelect">
+              <option value="0">不合并（严格按进程时长）</option>
+              <option value="60">合并间隔 ≤ 1 分钟的重开</option>
+              <option value="300">合并间隔 ≤ 5 分钟的重开</option>
+              <option value="600">合并间隔 ≤ 10 分钟的重开</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* 寒蝉圆黑体 Chill Round Gothic（SIL OFL 1.1 开源字体，基于思源黑体圆角化）
+   本地离线子集：已覆盖页面全部文字；如后续新增文字缺字会自动回退系统字体 */
+@font-face {
+  font-family: 'ChillRound';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/media/fonts/ChillRoundGothic-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'ChillRound';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/media/fonts/ChillRoundGothic-Bold.woff2') format('woff2');
+}
