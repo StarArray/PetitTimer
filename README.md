@@ -8,7 +8,7 @@
 
 ## 下载使用
 
-[Releases](https://github.com/StarArray/PetitTimer/releases/latest) |
+[Releases](https://github.com/StarArray/PetitTimer/releases/latest)（最新版 `PetitTimer-v1.1.0.zip`） |
 [蓝奏云](https://wwbrk.lanzoue.com/irbLa4l9yfyd)密码:g8h6|
 [百度云](https://pan.baidu.com/s/1kQDZGrkvUVjZapsRL01X5A?pwd=b9h9)提取码: b9h9
 
@@ -16,7 +16,7 @@
 2. 双击 `种星时间.exe` 即可使用，**不需要安装 Python 或任何运行库**（Win10 / Win11 64 位）；
 3. 首次运行会自动在桌面创建「种星时间」快捷方式。
 
-> 默认按需运行：关掉窗口约 25 秒后后台自动退出；只有在设置里主动打开「开机自动后台统计」才会常驻。
+> 关闭窗口即退出程序：不写开机自启、不常驻后台，双击图标才启动。
 
 ## 功能
 
@@ -25,7 +25,7 @@
 - **游玩节律**：7 / 14 / 30 天柱状图（含每日目标红线）、三日时间轴
 - **星野日历**：每日游玩热度热力图
 - **明细账本**：每次启动与退出记录，支持导出 CSV
-- **设置偏好**：每日时长目标、短暂退出重进合并间隔、开机自启等
+- **设置偏好**：每日时长目标、短暂退出重进合并间隔
 
 ### 数据说明
 
@@ -42,10 +42,8 @@
 
 ```bash
 python tracker.py --open-app           # 启动本地服务并打开窗口
-python tracker.py --quiet              # 仅后台常驻（开机自启用）
 python tracker.py --cli                # 命令行输出今天/昨天/前天/累计
 python tracker.py --backfill           # 解析日志并打印统计
-python tracker.py --toggle-autostart   # 切换开机自启
 ```
 
 ### 自行打包单文件 exe

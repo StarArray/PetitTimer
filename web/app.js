@@ -120,7 +120,6 @@
     fetchedPerf: performance.now(),
     range: 7,
     sessionFilter: 'recent',
-    serviceStopped: false,
     goalDirty: false,
   };
 
@@ -246,7 +245,7 @@
   }
 
   function renderClock() {
-    if (!state.data || state.serviceStopped) return;
+    if (!state.data) return;
     const d = state.data;
     const drift = d.gameRunning ? (performance.now() - state.fetchedPerf) / 1000 : 0;
     $('todayTime').textContent = fmtHMS(d.today.seconds + drift);
@@ -267,7 +266,7 @@
 
   function renderAll() {
     const d = state.data;
-    if (!d || state.serviceStopped) return;
+    if (!d) return;
     state.fetchedPerf = performance.now();
 
     $('topSummary').textContent = d.gameRunning
@@ -320,7 +319,7 @@
     renderHeatmap();
     renderSessions();
 
-    // 正在编辑或刚输入了未保存的值时，不让 5 秒轮询把它覆盖掉
+    // 正在编辑或刚输入了未保存的值时，不让定时刷新把它覆盖掉
     if (!state.goalDirty && document.activeElement !== $('goalInput')) {
       $('goalInput').value = fmtGoalHours(d.settings.dailyGoalMinutes);
     }
@@ -495,7 +494,6 @@
   }
 
   async function fetchStats(force = false) {
-    if (state.serviceStopped) return;
     try {
       const res = await fetch(force ? '/api/stats?refresh=1' : '/api/stats', { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -503,8 +501,7 @@
       $('errorBanner').hidden = true;
       renderAll();
     } catch (err) {
-      if (state.serviceStopped) return;
-      const banner = $('errorBanner');
+        const banner = $('errorBanner');
       banner.hidden = false;
       banner.textContent = `暂时连不上本地统计服务（${err.message}）。请双击桌面「种星时间」图标重新拉起，本页会自动重连。`;
     }

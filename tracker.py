@@ -38,8 +38,6 @@ LIVE_SESSIONS_FILE = DATA_DIR / "live_sessions.json"
 
 DEFAULT_PORT = 18765
 PORT_RANGE = range(18765, 18786)
-RUN_REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-RUN_VALUE_NAME = "XingBuGuDiTimeTracker"
 
 LOCAL_LOW_ROOT = Path(os.environ.get("USERPROFILE", str(Path.home()))) / "AppData" / "LocalLow"
 DEFAULT_GAME_DIR = LOCAL_LOW_ROOT / "miHoYo" / "星布谷地"
@@ -117,7 +115,6 @@ DEFAULT_SETTINGS = {
 _lock = threading.RLock()
 _cache = {"ts": 0.0, "stats": None, "live": None}
 _live_cache = {"running": False, "openStart": None, "ts": 0.0}
-_last_client_poll = time.time()
 
 
 # ---------------------------------------------------------------------------
@@ -615,37 +612,6 @@ def compute_stats() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# 开机自启（HKCU Run，普通用户权限即可，无需管理员）
-# ---------------------------------------------------------------------------
-def is_autostart_enabled() -> bool:
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_REG_KEY, 0, winreg.KEY_READ) as k:
-            val, _ = winreg.QueryValueEx(k, RUN_VALUE_NAME)
-            return bool(val)
-    except Exception:
-        return False
-
-
-def set_autostart(enable: bool) -> bool:
-    if enable:
-        if IS_FROZEN:
-            cmd = f'"{sys.executable}" --quiet'
-        else:
-            pyw = Path(sys.executable).with_name("pythonw.exe")
-            exe = str(pyw if pyw.exists() else Path(sys.executable))
-            cmd = f'"{exe}" "{BASE_DIR / "tracker.py"}" --quiet'
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_REG_KEY) as k:
-            winreg.SetValueEx(k, RUN_VALUE_NAME, 0, winreg.REG_SZ, cmd)
-    else:
-        try:
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_REG_KEY, 0, winreg.KEY_SET_VALUE) as k:
-                winreg.DeleteValue(k, RUN_VALUE_NAME)
-        except FileNotFoundError:
-            pass
-    return is_autostart_enabled()
-
-
-# ---------------------------------------------------------------------------
 # HTTP 服务
 # ---------------------------------------------------------------------------
 class TrackerHTTPServer(ThreadingHTTPServer):
@@ -708,7 +674,7 @@ def _ensure_browser_profile() -> str:
 
 
 def _is_edge_process_window(hwnd) -> bool:
-    """确认窗口句柄属于 msedge.exe 进程，避免误碰其他软件窗口。"""
+    """确认窗口句柄属于 msedge.exe 进程，避免误碰 WorkBuddy 等其他软件窗口。"""
     try:
         import ctypes
         import ctypes.wintypes as wt
@@ -966,13 +932,11 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, body, "application/json; charset=utf-8")
 
     def do_GET(self):
-        global _last_client_poll
         path = self.path.split("?", 1)[0]
         if path == "/api/health":
-            self._send_json({"ok": True, "time": time.time(), "idleSeconds": round(time.time() - _last_client_poll, 1)})
+            self._send_json({"ok": True, "time": time.time()})
             return
         if path == "/api/stats":
-            _last_client_poll = time.time()
             try:
                 if "refresh=1" in self.path:
                     with _lock:
@@ -988,9 +952,6 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(payload)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
-            return
-        if path == "/api/autostart":
-            self._send_json({"enabled": is_autostart_enabled()})
             return
         if path == "/api/export.csv":
             sessions = build_all_sessions(refresh_logs=True)
@@ -1054,33 +1015,27 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"ok": True, "settings": s})
             return
 
-        if path == "/api/autostart":
-            enabled = set_autostart(bool(data.get("enabled")))
-            self._send_json({"ok": True, "enabled": enabled})
-            return
-
-        if path == "/api/shutdown":
-            self._send_json({"ok": True, "message": "后台统计服务已停止"})
-            # 延迟关闭，确保响应先送达客户端；daemon 线程会随主线程退出
-            def _stop():
-                time.sleep(0.4)
-                self.server.shutdown()
-            threading.Thread(target=_stop, daemon=True).start()
-            return
-
         self._send_json({"error": "Not Found"}, 404)
 
 
-def start_idle_auto_exit(server, idle_seconds: int = 25):
-    """按需模式：页面每 5 秒拉取一次 /api/stats 作为心跳；窗口关闭超过 idle_seconds 后自动退出后台。"""
+def start_window_close_watcher(server, appear_timeout: float = 30.0):
+    """应用窗口关闭后立即停止本地服务并退出（不等延迟、不靠页面轮询心跳）。"""
     def loop():
-        while True:
-            time.sleep(3)
-            if time.time() - _last_client_poll > idle_seconds:
-                threading.Thread(target=server.shutdown, daemon=True).start()
+        t0 = time.time()
+        seen = False
+        while time.time() - t0 < appear_timeout:
+            if _find_existing_app_window():
+                seen = True
                 break
-    t = threading.Thread(target=loop, daemon=True)
-    t.start()
+            time.sleep(0.15)
+        if not seen:
+            return
+        while True:
+            time.sleep(0.5)
+            if not _find_existing_app_window():
+                threading.Thread(target=server.shutdown, daemon=True).start()
+                return
+    threading.Thread(target=loop, daemon=True).start()
 
 
 def start_background_watcher():
@@ -1193,17 +1148,11 @@ def find_running_server() -> int | None:
 
 
 def main():
-    global _last_client_poll
     raw_args = list(sys.argv[1:])
-    # 绿色版直接双击 exe 时无任何参数：默认等价于 --open-app（弹出窗口 + 关窗按需退出）
+    # 绿色版直接双击 exe 时无任何参数：默认等价于 --open-app（弹出窗口）
     if IS_FROZEN and not raw_args:
         raw_args = ["--open-app"]
     args = set(raw_args)
-    if "--toggle-autostart" in args:
-        cur = is_autostart_enabled()
-        now = set_autostart(not cur)
-        print("开机自启已" + ("开启" if now else "关闭"))
-        return
 
     if "--backfill" in args or "--cli" in args:
         st = compute_stats()
@@ -1236,12 +1185,11 @@ def main():
         return
 
     url = f"http://127.0.0.1:{chosen_port}/"
-    _last_client_poll = time.time()
     start_background_watcher()
     start_window_styler()
-    # 双击图标打开的窗口属于“按需模式”：关窗后自动退出后台；仅 --quiet（开机常驻开关）持续后台运行
-    if open_browser and "--quiet" not in args:
-        start_idle_auto_exit(server, idle_seconds=25)
+    if open_browser:
+        # 关闭窗口即退出程序，不常驻后台
+        start_window_close_watcher(server)
     # 后台预热统计，不阻塞端口监听
     threading.Thread(target=lambda: compute_stats(), daemon=True).start()
     if open_browser:
